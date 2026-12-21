@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Surpresa</title>
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle, #333 0%, #090909 100%);
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+h1 { color: #ffcc00; }
+#ball {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  position: relative;
+  background: linear-gradient(to bottom, #f22 0 47%, #222 47% 53%, white 53%);
+  border: 6px solid #111;
+  box-shadow: 0 0 35px #ffcc00;
+  margin: 35px;
+  cursor: pointer;
+  transition: transform .3s;
+}
+#ball:active { transform: scale(.9); }
+#button {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: white;
+  border: 7px solid #222;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 2;
+}
+#top {
+  position:absolute;
+  width:100%;
+  height:50%;
+  top:0;
+  background:#f22;
+  border-radius:100px 100px 0 0;
+  transform-origin: top center;
+  transition: transform 1s;
+  border-bottom: 8px solid #222;
+}
+.open #top { transform: rotateX(155deg) translateY(-12px); }
+#pokemon {
+  display:none;
+  max-width:260px;
+  width:70%;
+  animation: appear 1s ease;
+  filter: drop-shadow(0 0 20px #ffcc00);
+}
+@keyframes appear {
+  from { transform:scale(0) rotate(-30deg); opacity:0; }
+  to { transform:scale(1) rotate(0); opacity:1; }
+}
+#name { font-size:28px; color:#ffcc00; text-transform:capitalize; }
+#message { font-size:18px; }
+#stars { font-size:30px; display:none; animation: sparkle .5s infinite alternate; }
+@keyframes sparkle { to { transform:scale(1.4); opacity:.5; } }
+</style>
+</head>
+<body>
+<h1>✨ POKÉBOLA SURPRESA ✨</h1>
+<p id="message">Toque 3 vezes para descobrir seu Pokémon!</p>
+<div id="ball" onclick="tap()">
+  <div id="top"></div>
+  <div id="button"></div>
+</div>
+<div id="stars">✨ ⭐ ✨ ⭐ ✨</div>
+<img id="pokemon">
+<div id="name"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const id = Math.max(1, Math.min(1025, Number(params.get("pokemon")) || 25));
+let touches = 0;
+let opened = false;
+
+function tap() {
+  if(opened) return;
+  touches++;
+  document.getElementById("message").textContent =
+    "Toques: " + touches + " de 3";
+
+  if(touches >= 3) reveal();
+}
+
+function reveal() {
+  opened = true;
+  document.getElementById("ball").classList.add("open");
+  document.getElementById("stars").style.display = "block";
+  document.getElementById("message").textContent = "VOCÊ CAPTUROU!";
+  setTimeout(() => {
+    const img = document.getElementById("pokemon");
+    img.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" + id + ".png";
+    img.style.display = "block";
+    document.getElementById("name").textContent = "Pokémon #" + id;
+  }, 900);
+}
+</script>
+</body>
+</html>
